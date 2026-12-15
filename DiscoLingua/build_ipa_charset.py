@@ -1,0 +1,17 @@
+import sqlite3,pathlib,collections,unicodedata,os,argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--source',type=pathlib.Path)
+parser.add_argument('--output',type=pathlib.Path)
+args=parser.parse_args()
+p=pathlib.Path(os.environ.get('DISCOLINGUA_GAME','.'))/'BepInEx/plugins/DiscoLingua.dictionary'
+source=(args.source or p/'ecdict.db').resolve()
+output=(args.output or p/'ipa-characters.txt').resolve()
+c=sqlite3.connect(source.as_uri()+'?mode=ro',uri=True);counts=collections.Counter()
+for (s,) in c.execute("select phonetic from stardict where phonetic is not null and phonetic!=''"):counts.update(s)
+valid=lambda x: not x.isspace() and not unicodedata.category(x).startswith('C')
+chars=''.join(sorted(x for x in counts if valid(x) and ord(x)<0x3000))
+output.parent.mkdir(parents=True,exist_ok=True)
+output.write_text(chars,encoding='utf-8')
+c.close()
+print('distinct phonetic chars',len(counts),'prebuilt',len(chars),'excluded',sum(1 for c in counts if ord(c)>=0x3000))
+print('top unicode',[(hex(ord(c)),n) for c,n in counts.most_common() if ord(c)>127][:30])
