@@ -1,4 +1,4 @@
-﻿# DiscoLingua
+# DiscoLingua
 
 《极乐迪斯科：最终剪辑版》双语学习模组，面向 Windows x64 IL2CPP 版本。
 

@@ -1,4 +1,4 @@
-﻿# DiscoLingua
+# DiscoLingua
 
 A runtime bilingual learning mod for Disco Elysium: The Final Cut (Windows x64, Unity IL2CPP).
 
@@ -17,6 +17,21 @@ The installer creates local language files from the installed game, obtains the 
 To reuse downloaded dependencies, pass -BepInExZip and -DictionaryDb (or -DictionaryZip). Close the game before upgrading. Existing DiscoLingua files are moved into a backup under .install-cache. The cache contains game-derived data and downloads; it is not part of the release and must not be redistributed.
 
 Launch the game. The first BepInEx launch generates interop assemblies and downloads matching Unity base libraries. Select two different languages in the game settings.
+
+## Additional downloads
+
+Install [64-bit Python 3.12+](https://www.python.org/downloads/windows/) yourself and ensure python works in the terminal. The game, Windows PowerShell and curl.exe must be available.
+
+| Automatically downloaded dependency | Size |
+| --- | ---: |
+| [BepInEx IL2CPP x64 build 793](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip) | 34.3 MB |
+| [ECDICT Ultimate SQLite 1.0.0](https://github.com/skywind3000/ECDICT-ultimate/releases/download/1.0.0/ecdict-ultimate-sqlite.zip) | 297.2 MB |
+| [UnityPy 1.25.2](https://pypi.org/project/UnityPy/1.25.2/) and dependencies | Varies |
+| [Unity base libraries](https://unity.bepinex.dev/libraries/2020.3.12.zip), first game launch | 1.45 MB (tested version) |
+
+Fixed-size downloads total approximately 333 MB, excluding Python and its packages. Allow at least 3 GB of additional free disk space for extraction, generated files and cache, more when upgrading with backups. The tested installed BepInEx, bundled runtime and plugin data occupy approximately 551 MB, including 243 MB of compact dictionary and 143 MB of locally generated language files.
+
+Existing dependencies can be reused. If downloads fail, obtain the linked archives and pass -BepInExZip and -DictionaryZip (or -DictionaryDb for the extracted SQLite file). Python packages and Unity base libraries may still require internet access. No separate .NET SDK or runtime is required.
 
 ## Compatibility
 
