@@ -164,6 +164,59 @@ internal static class BilingualFonts
         Plugin.Logger.LogInfo("Explicit native font alias "+alias+" -> "+font.name);
         return alias;
     }
+    private static readonly List<TMP_FontAsset> dictionaryFallbacks=new List<TMP_FontAsset>();
+    private static bool dictionaryFontsPrepared;
+    internal static void EnsureDictionaryGlyphs(TMP_FontAsset current,string text)
+    {
+        if(current==null||string.IsNullOrEmpty(text))return;
+        try
+        {
+            var missing=new HashSet<char>();
+            bool tag=false;
+            foreach(char ch in text)
+            {
+                if(ch=='<'){tag=true;continue;}
+                if(ch=='>'){tag=false;continue;}
+                if(tag||char.IsWhiteSpace(ch)||char.IsControl(ch)||ch<128)continue;
+                if(!current.HasCharacter(ch,true,false))missing.Add(ch);
+            }
+            if(missing.Count==0)return;
+            if(!dictionaryFontsPrepared)
+            {
+                dictionaryFontsPrepared=true;
+                foreach(string file in new[]{"simsun.ttc","msyh.ttc","simhei.ttf"})
+                {
+                    string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts),file);
+                    if(!File.Exists(path))continue;
+                    try
+                    {
+                        var source=Keep(new Font());
+                        Font.Internal_CreateFontFromPath(source,path);
+                        var asset=Keep(TMP_FontAsset.CreateFontAsset(source));
+                        if(asset==null)continue;
+                        asset.name="DiscoLingua dictionary fallback "+file;
+                        asset.atlasPopulationMode=AtlasPopulationMode.Dynamic;
+                        asset.isMultiAtlasTexturesEnabled=true;
+                        dictionaryFallbacks.Add(asset);
+                    }
+                    catch(Exception e){Warn("Dictionary font "+file+": "+e.Message);}
+                }
+            }
+            // Keep the native font and existing fallbacks first; only supply missing glyphs.
+            foreach(var font in dictionaryFallbacks)
+            {
+                if(missing.Count==0)break;
+                var chars=new char[missing.Count];missing.CopyTo(chars);
+                font.TryAddCharacters(new string(chars),false);
+                Register(font);
+                int supplied=0;
+                foreach(char ch in chars)if(font.HasCharacter(ch,false,false)){missing.Remove(ch);supplied++;}
+                if(supplied>0)Plugin.Logger.LogInfo("Dictionary fallback "+font.name+": "+supplied+" glyph(s)");
+            }
+            foreach(char ch in missing)Warn("Dictionary glyph unavailable: U+"+((int)ch).ToString("X4"));
+        }
+        catch(Exception e){Warn("Dictionary font fallback: "+e.Message);}
+    }
     private static TMP_FontAsset ipa;
     internal static void EnsureIpa()
     {

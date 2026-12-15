@@ -16,7 +16,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-[BepInPlugin("rino.discolingua","Disco Lingua","0.4.34")]
+[BepInPlugin("rino.discolingua","Disco Lingua","0.4.35")]
 public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
@@ -37,7 +37,7 @@ public sealed class Plugin : BasePlugin
         DialogueReplay.Install();
         DialogueRoots.Install();
         DiscoLingua.WarmDictionary();
-        Log.LogInfo("DiscoLingua 0.4.34: runtime bilingual localization and dictionary.");
+        Log.LogInfo("DiscoLingua 0.4.35: runtime bilingual localization and dictionary.");
     }
 }
 
@@ -503,6 +503,7 @@ public sealed class DiscoLingua : MonoBehaviour
             tooltipInspected=false;
             BilingualFonts.Ensure(Bilingual.Primary,"Chinese");
             BilingualFonts.EnsureIpa();
+            BilingualFonts.EnsureDictionaryGlyphs(tip.Description.font,body);
             tooltipRevealGate=tip.gameObject.AddComponent<CanvasGroup>();
             tooltipRevealGate.alpha=0f;
             tooltipRevealGate.blocksRaycasts=false;

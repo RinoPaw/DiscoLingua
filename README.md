@@ -45,4 +45,4 @@ Close the game and remove DiscoLingua.dll, DiscoLingua.languages and DiscoLingua
 
 See DEVELOPMENT.md. Original game assets, translation tables, fonts, audio, dictionary data and third-party binaries are not included. ECDICT Ultimate is MIT-licensed by its upstream authors; its notice is retained. No project-wide license has been selected.
 
-Version 0.4.34 is the first release candidate. Check-result replay and the revised skill-label policy still need targeted in-game regression testing.
+Version 0.4.35 adds on-demand dictionary glyph fallback using installed Windows fonts. Check-result replay and the revised skill-label policy still need targeted in-game regression testing.
