@@ -4,6 +4,8 @@ A runtime bilingual learning mod for Disco Elysium: The Final Cut (Windows x64, 
 
 Features: bilingual dialogue and descriptive UI, offline English-to-Chinese dictionary with lemma lookup, original voice replay, and native font handling.
 
+The dictionary tooltip includes a hollow copy icon. Click it to copy only the selected original word, without definitions or phonetics.
+
 ## Install
 
 1. Install the game and Python 3.12 or newer. Close the game.
@@ -45,4 +47,4 @@ Close the game and remove DiscoLingua.dll, DiscoLingua.languages and DiscoLingua
 
 See DEVELOPMENT.md. Original game assets, translation tables, fonts, audio, dictionary data and third-party binaries are not included. ECDICT Ultimate is MIT-licensed by its upstream authors; its notice is retained. No project-wide license has been selected.
 
-Version 0.4.35 adds on-demand dictionary glyph fallback using installed Windows fonts. Check-result replay and the revised skill-label policy still need targeted in-game regression testing.
+Version 0.4.36 retains the on-demand dictionary glyph fallback introduced in v0.4.35. Check-result replay and the revised skill-label policy still need targeted in-game regression testing.

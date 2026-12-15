@@ -16,7 +16,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-[BepInPlugin("rino.discolingua","Disco Lingua","0.4.35")]
+[BepInPlugin("rino.discolingua","Disco Lingua","0.4.36")]
 public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
@@ -37,7 +37,7 @@ public sealed class Plugin : BasePlugin
         DialogueReplay.Install();
         DialogueRoots.Install();
         DiscoLingua.WarmDictionary();
-        Log.LogInfo("DiscoLingua 0.4.35: runtime bilingual localization and dictionary.");
+        Log.LogInfo("DiscoLingua 0.4.36: runtime bilingual localization and dictionary.");
     }
 }
 
@@ -64,6 +64,12 @@ public sealed class DiscoLingua : MonoBehaviour
     private Sunshine.TooltipSource nativeSource;
     private TooltipDescription nativeDescription;
     private bool tooltipInspected;
+    private Button tooltipCopy;
+    private readonly List<Image> copyStrokes=new List<Image>();
+    private string copyText;
+    private float copiedUntil;
+    private Vector4 oldTitleMargin;
+    private TextMeshProUGUI copyTitle;
     private CanvasGroup tooltipRevealGate;
     private Canvas.WillRenderCanvases tooltipRenderCallback;
     private readonly List<Edit> edits=new List<Edit>();
@@ -94,6 +100,7 @@ public sealed class DiscoLingua : MonoBehaviour
                 nextScan=Time.unscaledTime+0.4f;
                 RefreshDialogueTexts();
             }
+            if(HandleCopyPointer(Input.mousePosition,click))return;
             if(click&&TryReplay(Input.mousePosition)){SetState(null,selection);return;}
             var word=Hit(Input.mousePosition);
             var next=selection;
@@ -501,6 +508,7 @@ public sealed class DiscoLingua : MonoBehaviour
             nativeSource.enabled=false;
             nativeTooltip=tip;
             tooltipInspected=false;
+            copyText=selection.Value;
             BilingualFonts.Ensure(Bilingual.Primary,"Chinese");
             BilingualFonts.EnsureIpa();
             BilingualFonts.EnsureDictionaryGlyphs(tip.Description.font,body);
@@ -511,6 +519,7 @@ public sealed class DiscoLingua : MonoBehaviour
             tooltipRenderCallback=Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<Canvas.WillRenderCanvases>((Action)PrepareTooltipForRender);
             Canvas.willRenderCanvases+=tooltipRenderCallback;
             tip.Show(nativeSource,selection.Text.rectTransform,true);
+            try{CreateCopyButton(tip);}catch(Exception e){Plugin.Logger.LogWarning("Copy control: "+e.Message);RemoveCopyButton();}
         }
         catch(Exception ex){Plugin.Logger.LogWarning("Native tooltip show: "+ex);HideNativeTooltip();}
     }
@@ -544,8 +553,78 @@ public sealed class DiscoLingua : MonoBehaviour
             if(!tooltipInspected)Plugin.Logger.LogWarning("Tooltip render preparation: "+ex.Message);
         }
     }
+    private static RectTransform CopyRect(Transform parent,string name,Vector2 anchor,Vector2 position,Vector2 size)
+    {
+        var obj=new GameObject(name,Il2CppType.Of<RectTransform>());
+        obj.layer=parent.gameObject.layer;
+        var rect=obj.transform.Cast<RectTransform>();
+        rect.SetParent(parent,false);
+        rect.anchorMin=rect.anchorMax=anchor;
+        rect.pivot=new Vector2(0.5f,0.5f);
+        rect.anchoredPosition=position;
+        rect.sizeDelta=size;
+        return rect;
+    }
+    private void CopyStroke(RectTransform parent,float x,float y,float w,float h)
+    {
+        var r=CopyRect(parent,"Stroke",new Vector2(0.5f,0.5f),new Vector2(x,y),new Vector2(w,h));
+        var image=r.gameObject.AddComponent<Image>();
+        image.color=new Color(0.85f,0.72f,0.56f,1f);
+        image.raycastTarget=false;
+        copyStrokes.Add(image);
+    }
+    private void CreateCopyButton(Sunshine.GenericTooltip tip)
+    {
+        var r=CopyRect(tip.rectTransform,"DiscoLingua Copy",new Vector2(1,1),new Vector2(-21,-19),new Vector2(28,28));
+        var layout=r.gameObject.AddComponent<LayoutElement>();
+        layout.ignoreLayout=true;
+        var hitArea=r.gameObject.AddComponent<Image>();
+        hitArea.color=Color.clear;
+        hitArea.raycastTarget=true;
+        tooltipCopy=r.gameObject.AddComponent<Button>();
+        tooltipCopy.targetGraphic=hitArea;
+        tooltipCopy.transition=Selectable.Transition.None;
+        var nav=tooltipCopy.navigation;nav.mode=Navigation.Mode.None;tooltipCopy.navigation=nav;
+        // Hollow overlapping pages: draw the exposed back-page contour only.
+        CopyStroke(r,-3,9,12,1.35f);
+        CopyStroke(r,-9,3,1.35f,12);
+        CopyStroke(r,-5.5f,-3,7,1.35f);
+        CopyStroke(r,3,7,1.35f,4);
+        CopyStroke(r,3,5,12,1.35f);
+        CopyStroke(r,-3,-2,1.35f,14);
+        CopyStroke(r,9,-2,1.35f,14);
+        CopyStroke(r,3,-9,12,1.35f);
+        copyTitle=tip.Title;oldTitleMargin=copyTitle.margin;
+        var margin=oldTitleMargin;margin.z+=32;copyTitle.margin=margin;
+        r.SetAsLastSibling();
+    }
+    private bool HandleCopyPointer(Vector3 position,bool click)
+    {
+        if(tooltipCopy==null||nativeTooltip==null||nativeSource==null||
+           nativeTooltip.Source!=nativeSource||!tooltipInspected||!tooltipCopy.gameObject.activeInHierarchy)return false;
+        var rect=tooltipCopy.transform.Cast<RectTransform>();
+        bool over=RectTransformUtility.RectangleContainsScreenPoint(rect,new Vector2(position.x,position.y),CameraFor(nativeTooltip.Description));
+        if(click&&over&&!string.IsNullOrEmpty(copyText))
+        {
+            GUIUtility.systemCopyBuffer=copyText;
+            copiedUntil=Time.unscaledTime+0.8f;
+            Plugin.Logger.LogInfo("Dictionary tooltip copied.");
+        }
+        Color tint=Time.unscaledTime<copiedUntil?
+            new Color(0.56f,0.79f,0.59f,1f):over?new Color(1f,0.87f,0.70f,1f):new Color(0.85f,0.72f,0.56f,1f);
+        foreach(var stroke in copyStrokes)if(stroke!=null)stroke.color=tint;
+        return over;
+    }
+    private void RemoveCopyButton()
+    {
+        if(copyTitle!=null)copyTitle.margin=oldTitleMargin;
+        copyTitle=null;
+        if(tooltipCopy!=null)UnityEngine.Object.DestroyImmediate(tooltipCopy.gameObject);
+        tooltipCopy=null;copyStrokes.Clear();copyText=null;copiedUntil=0;
+    }
     private void ReleaseTooltipGate()
     {
+        RemoveCopyButton();
         var callback=tooltipRenderCallback;
         tooltipRenderCallback=null;
         try{if(callback!=null)Canvas.willRenderCanvases-=callback;}catch(Exception ex){Plugin.Logger.LogWarning("Tooltip callback cleanup: "+ex.Message);}
