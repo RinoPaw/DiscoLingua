@@ -14,6 +14,21 @@
 
 如已有原始依赖，可通过 -BepInExZip、-DictionaryDb 或 -DictionaryZip 参数复用。旧版 DiscoLingua 文件会保存在 .install-cache 下的备份中。
 
+## 额外下载与空间需求
+
+安装前需自行安装 [64 位 Python 3.12 或更新版本](https://www.python.org/downloads/windows/)，并确认终端中的 python 命令可用。游戏需提前安装，系统还需具备 Windows PowerShell 和 curl.exe。
+
+| 自动下载的依赖 | 下载大小 |
+| --- | ---: |
+| [BepInEx IL2CPP x64 build 793](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip) | 34.3 MB |
+| [ECDICT Ultimate SQLite 1.0.0](https://github.com/skywind3000/ECDICT-ultimate/releases/download/1.0.0/ecdict-ultimate-sqlite.zip) | 297.2 MB |
+| [UnityPy 1.25.2](https://pypi.org/project/UnityPy/1.25.2/) 及依赖包 | 随 Python 版本变化 |
+| [Unity 基础程序集](https://unity.bepinex.dev/libraries/2020.3.12.zip)，首次启动时下载 | 实测版本 1.45 MB |
+
+三项固定大小的下载合计约 333 MB，不含 Python 本体及 Python 依赖包。建议额外预留至少 3 GB 磁盘空间，用于解压、生成数据和安装缓存；升级保留备份时需要更多空间。实测安装后的 BepInEx、随附运行时和插件数据合计约 551 MB，其中精简词库约 243 MB，13 种语言文件约 143 MB。语言文件由本机游戏资源生成，无需下载。
+
+已有依赖可复用。若自动下载失败，可通过表中链接下载原始压缩包，传入 -BepInExZip 和 -DictionaryZip 指定本地文件（已解压的 SQLite 词库使用 -DictionaryDb）。Python 依赖及 Unity 基础程序集仍可能需要联网。普通玩家无需另行安装 .NET SDK 或运行时。
+
 ## 卸载
 
 关闭游戏，删除 BepInEx/plugins 中的 DiscoLingua.dll、DiscoLingua.languages 和 DiscoLingua.dictionary。若还有其他模组使用 BepInEx，请保留框架。
